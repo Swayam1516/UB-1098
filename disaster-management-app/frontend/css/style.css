@@ -1,0 +1,627 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+:root {
+    --primary-color: #4f46e5;
+    --bg-color: #f3f4f6;
+    --bg-gradient: linear-gradient(-45deg, #f3f4f6, #e5e7eb, #d1d5db, #f8fafc);
+    --bg-overlay: linear-gradient(rgba(243, 244, 246, 0.85), rgba(243, 244, 246, 0.95));
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+}
+
+.dark-mode {
+    --primary-color: #818cf8;
+    --bg-color: #111827;
+    --bg-gradient: linear-gradient(-45deg, #111827, #1f2937, #374151, #0f172a);
+    --bg-overlay: linear-gradient(rgba(17, 24, 39, 0.85), rgba(17, 24, 39, 0.95));
+    --card-bg: rgba(31, 41, 55, 0.7);
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    background-image: var(--bg-overlay), url('../img/disaster-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-main);
+    transition: color 0.3s ease;
+    min-height: 100vh;
+}
+
+
+/* Typography Utilities */
+
+.tracking-tight {
+    letter-spacing: -0.025em;
+}
+
+.letter-spacing-1 {
+    letter-spacing: 0.05em;
+}
+
+.text-shadow {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.text-shadow-light {
+    text-shadow: 0 2px 4px rgba(255, 255, 255, 0.3);
+}
+
+
+/* Glassmorphism Classes */
+
+.glass-nav {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+}
+
+.glass-panel {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    transition: all 0.3s ease;
+}
+
+.glass-modal {
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+}
+
+.glass-tabs {
+    background: rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(5px);
+}
+
+.dark-mode .glass-tabs {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+
+/* Premium Gradients */
+
+.premium-gradient-danger {
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+}
+
+.premium-gradient-warning {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+}
+
+.premium-gradient-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.card-bg-icon {
+    position: absolute;
+    right: -10px;
+    bottom: -20px;
+    font-size: 8rem;
+    opacity: 0.15;
+    z-index: 0;
+    transform: rotate(-15deg);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.hover-elevate {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-elevate:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+}
+
+.hover-elevate:hover .card-bg-icon {
+    transform: rotate(0deg) scale(1.1);
+}
+
+
+/* Animations */
+
+.fade-in {
+    animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pulse-danger {
+    animation: pulse-danger 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+@keyframes pulse-danger {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 15px rgba(225, 29, 72, 0);
+    }
+}
+
+
+/* Custom Scrollbar */
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.5);
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(107, 114, 128, 0.8);
+}
+
+
+/* Overrides for Dark Mode */
+
+.dark-mode .bg-white {
+    background-color: var(--card-bg) !important;
+    color: var(--text-main);
+}
+
+.dark-mode .text-dark {
+    color: #1f2937 !important;
+}
+
+
+/* Keep warning card text dark */
+
+.dark-mode .text-muted {
+    color: var(--text-muted) !important;
+}
+
+.dark-mode .form-control,
+.dark-mode .form-select {
+    background-color: rgba(0, 0, 0, 0.2) !important;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.dark-mode .form-control:focus {
+    background-color: rgba(0, 0, 0, 0.3) !important;
+    color: white;
+}
+
+.dark-mode .dropdown-menu {
+    background-color: #1f2937;
+}
+
+.dark-mode .dropdown-item {
+    color: #f9fafb;
+    text-shadow: none;
+}
+
+.dark-mode .dropdown-item:hover {
+    background-color: #374151;
+}
+
+.dark-mode .btn-light {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.dark-mode .btn-light:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+
+/* Phase 4: Neon Accents for Dark Mode */
+
+.dark-mode .btn-danger {
+    box-shadow: 0 0 15px rgba(220, 53, 69, 0.5);
+    border: 1px solid rgba(220, 53, 69, 0.8);
+}
+
+.dark-mode .btn-danger:hover {
+    box-shadow: 0 0 25px rgba(220, 53, 69, 0.8);
+    background-color: #e53e3e;
+}
+
+.dark-mode .btn-success {
+    box-shadow: 0 0 15px rgba(25, 135, 84, 0.5);
+    border: 1px solid rgba(25, 135, 84, 0.8);
+}
+
+.dark-mode .btn-success:hover {
+    box-shadow: 0 0 25px rgba(25, 135, 84, 0.8);
+}
+
+.dark-mode .progress {
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.dark-mode .progress-bar-animated {
+    box-shadow: 0 0 10px currentColor;
+}
+
+
+/* Chatbot Restyling */
+
+.chat-messages {
+    background: var(--bg-color) !important;
+}
+
+.chat-message.bot>div {
+    background: var(--card-bg) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--glass-border);
+}
+
+
+/* Leaflet map popup override */
+
+.leaflet-popup-content-wrapper {
+    border-radius: 12px;
+    box-shadow: var(--glass-shadow);
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
+}
+
+.leaflet-popup-tip {
+    background: var(--card-bg);
+}
+
+
+/* Utilities */
+
+.dropdown-toggle-none::after {
+    display: none !important;
+}
+
+
+/* Phase 3 Flashy Animations */
+
+@keyframes gradientBG {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.floating {
+    animation: floating 4s ease-in-out infinite;
+}
+
+@keyframes floating {
+    0% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+
+/* Phase 4: Vivid Pulsing Map Nodes */
+
+.pulse-marker {
+    width: 24px;
+    height: 24px;
+    background-color: #ff3b3b;
+    border-radius: 50%;
+    box-shadow: 0 0 10px #ff3b3b, 0 0 20px #ff3b3b;
+    animation: pulseNeon 1.5s infinite;
+    border: 2px solid #fff;
+}
+
+@keyframes pulseNeon {
+    0% {
+        transform: scale(0.8);
+        box-shadow: 0 0 0 0 rgba(255, 59, 59, 0.7);
+    }
+    70% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 15px rgba(255, 59, 59, 0);
+    }
+    100% {
+        transform: scale(0.8);
+        box-shadow: 0 0 0 0 rgba(255, 59, 59, 0);
+    }
+}
+
+
+/* Skeleton loaders */
+
+.skeleton {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.06) 25%, rgba(0, 0, 0, 0.02) 50%, rgba(0, 0, 0, 0.06) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+    border-radius: 8px;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0
+    }
+    100% {
+        background-position: 200% 0
+    }
+}
+
+.skeleton-img {
+    height: 180px;
+    width: 100%;
+    display: block;
+    border-radius: 8px;
+}
+
+.skeleton-line {
+    height: 12px;
+    width: 60%;
+    margin-top: 8px;
+}
+
+
+/* Personnel table row hover effect */
+
+#personnel-table tbody tr {
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+#personnel-table tbody tr:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 18px rgba(0, 0, 0, 0.08);
+    background: rgba(255, 255, 255, 0.6);
+}
+
+
+/* Response Team quick card styles */
+
+#response-team-card .contact-big {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#response-team-card .contact-big img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#response-team-card .contact-name {
+    font-weight: 700;
+}
+
+#response-team-card .contact-phone {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+
+/* Make media thumbnails show skeleton until loaded (JS toggles .skeleton) */
+
+.media-thumb.skeleton {
+    background: #e5e7eb;
+}
+
+.media-thumb img,
+.media-thumb video {
+    transition: opacity 0.25s ease-in-out;
+    opacity: 1;
+}
+
+.media-thumb.loading img,
+.media-thumb.loading video {
+    opacity: 0;
+}
+
+/* === FLOOD ANIMATED BACKGROUND - DASHBOARD HERO === */
+#dashboard-section {
+    position: relative;
+}
+
+.flood-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    margin-bottom: 2rem;
+    min-height: 340px;
+    display: flex;
+    align-items: center;
+    padding: 3rem 2.5rem;
+}
+
+/* === Pure CSS Flood Background === */
+.flood-css-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+        #0a0f2e 0%,
+        #0d2055 25%,
+        #0b4d8c 55%,
+        #1565b0 75%,
+        #1e78c8 100%);
+    z-index: 0;
+    overflow: hidden;
+}
+
+/* Animated dark rain streaks */
+.flood-rain {
+    position: absolute;
+    inset: -20px;
+    background-image:
+        repeating-linear-gradient(
+            105deg,
+            transparent 0px,
+            transparent 3px,
+            rgba(135, 206, 250, 0.07) 3px,
+            rgba(135, 206, 250, 0.07) 4px
+        );
+    background-size: 30px 80px;
+    animation: rainFall 0.7s linear infinite;
+    z-index: 1;
+}
+
+@keyframes rainFall {
+    from { background-position: 0 -80px; }
+    to   { background-position: 30px 80px; }
+}
+
+/* Wave layers */
+.flood-wave {
+    position: absolute;
+    left: -50%;
+    width: 200%;
+    z-index: 2;
+}
+
+.flood-wave::before, .flood-wave::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 43% 57% 50% 50%;
+}
+
+/* Wave 1 - slowest, biggest */
+.flood-wave-1 {
+    bottom: -30px;
+    height: 90px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 43% 57% 50% 50%;
+    animation: waveRoll 8s linear infinite;
+}
+/* Wave 2 - medium */
+.flood-wave-2 {
+    bottom: -10px;
+    height: 70px;
+    background: rgba(100, 180, 255, 0.13);
+    border-radius: 57% 43% 50% 50%;
+    animation: waveRoll 5.5s linear infinite reverse;
+}
+/* Wave 3 - fastest, smallest */
+.flood-wave-3 {
+    bottom: 10px;
+    height: 50px;
+    background: rgba(150, 210, 255, 0.10);
+    border-radius: 50% 50% 43% 57%;
+    animation: waveRoll 3.5s linear infinite;
+}
+
+@keyframes waveRoll {
+    0%   { transform: translateX(0) rotateZ(0deg); }
+    50%  { transform: translateX(-3%) rotateZ(1deg); }
+    100% { transform: translateX(0) rotateZ(0deg); }
+}
+
+.flood-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg,
+        rgba(5, 15, 50, 0.55) 0%,
+        rgba(10, 50, 100, 0.35) 60%,
+        rgba(10, 90, 150, 0.20) 100%);
+    z-index: 3;
+}
+
+/* Bottom wave trim */
+.flood-hero-overlay::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 70px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C57.1,118.92,153.9,133.86,321.39,56.44Z' fill='rgba(30,120,200,0.18)'/%3E%3C/svg%3E") center/cover no-repeat;
+    animation: waveSlide 5s ease-in-out infinite alternate;
+    z-index: 4;
+    pointer-events: none;
+}
+
+@keyframes waveSlide {
+    from { transform: translateX(-20px) scaleY(1); }
+    to   { transform: translateX(20px) scaleY(1.15); }
+}
+
+.flood-hero-content {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+}
+
+.flood-hero h2,
+.flood-hero p {
+    color: #fff !important;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+
+.flood-hero .text-muted {
+    color: rgba(255,255,255,0.78) !important;
+}
+
+/* Ripple rings */
+.flood-hero::before {
+    content: '';
+    position: absolute;
+    bottom: 24px; right: 60px;
+    width: 200px; height: 200px;
+    border: 2px solid rgba(100,200,255,0.3);
+    border-radius: 50%;
+    animation: rippleRing 3.5s ease-out infinite;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.flood-hero::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; right: 40px;
+    width: 240px; height: 240px;
+    border: 1.5px solid rgba(100,200,255,0.15);
+    border-radius: 50%;
+    animation: rippleRing 3.5s ease-out infinite 1s;
+    z-index: 5;
+    pointer-events: none;
+}
+
+@keyframes rippleRing {
+    0%   { transform: scale(0.7); opacity: 0.7; }
+    100% { transform: scale(1.8); opacity: 0; }
+}
+
+.flood-hero .form-check-label { color: rgba(255,255,255,0.85) !important; }
+.flood-hero #sos-btn { border: 2px solid rgba(255,100,100,0.5); }
+

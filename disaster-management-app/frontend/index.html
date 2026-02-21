@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DisasterGuard - Emergency Operations</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>" />
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Modern Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <!-- Navigation - Glassmorphism -->
+    <nav class="navbar navbar-expand-lg glass-nav sticky-top">
+        <div class="container-fluid px-4 py-2">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <div class="bg-primary text-white rounded-circle p-2 me-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                    <i class="fa-solid fa-shield-halved fs-5"></i>
+                </div>
+                <span class="fw-bold fs-4 text-primary tracking-tight">DisasterGuard</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center" id="nav-links">
+                    <li class="nav-item">
+                        <a class="nav-link active fw-medium" id="nav-dashboard" href="#dashboard-section">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link fw-medium" id="nav-map" href="#map-section">Live Map</a>
+                    </li>
+                    <li class="nav-item" id="nav-report-item" style="display: none">
+                        <a class="nav-link fw-medium" href="#report-section">Submit Report</a>
+                    </li>
+                    <li class="nav-item" id="nav-resources-item" style="display: none">
+                        <a class="nav-link fw-medium" id="nav-resources" href="#resources-section">Manage Resources</a>
+                    </li>
+                    <li class="nav-item" id="nav-sos-item" style="display: none">
+                        <a class="nav-link fw-medium text-danger" id="nav-sos" href="#sos-section">
+                            <i class="fa-solid fa-tower-broadcast fa-beat-fade me-1"></i>SOS Alerts
+                        </a>
+                    </li>
+                    <li class="nav-item" id="nav-incidents-item">
+                        <a class="nav-link fw-medium" id="nav-incidents" href="#incidents-section">
+                            <i class="fa-solid fa-camera me-1"></i>Live Feed
+                        </a>
+                    </li>
+                    <li class="nav-item" id="nav-missing-item">
+                        <a class="nav-link fw-medium text-warning" id="nav-missing" href="#missing-section">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i>Missing
+                        </a>
+                    </li>
+
+                    <!-- Dark Mode Toggle -->
+                    <li class="nav-item mx-lg-3 my-2 my-lg-0">
+                        <button id="themeToggleBtn" class="btn btn-sm btn-light rounded-pill border dropdown-toggle-none px-3 py-2 shadow-sm">
+                  <i class="fas fa-moon text-secondary"></i>
+               </button>
+                    </li>
+
+                    <li class="nav-item" id="nav-login-item">
+                        <button class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm hover-elevate" data-bs-toggle="modal" data-bs-target="#loginModal">
+                Login / Register
+              </button>
+                    </li>
+                    <li class="nav-item" id="nav-user-item" style="display: none">
+                        <div class="dropdown">
+                            <button class="btn btn-light rounded-pill dropdown-toggle px-4 py-2 fw-semibold shadow-sm border" type="button" id="userMenu" data-bs-toggle="dropdown">
+                  <img src="https://ui-avatars.com/api/?name=User&background=random" id="user-avatar" class="rounded-circle me-2" width="24" height="24">
+                  <span id="user-name-display">User</span>
+                </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 mt-2">
+                                <li>
+                                    <a class="dropdown-item py-2 dropdown-item-danger text-danger fw-medium" href="#" id="logout-btn">
+                                        <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid py-4 min-vh-100">
+        <!-- Offline Warning Bar -->
+        <div id="offline-alert" class="alert alert-warning text-center d-none" role="alert">
+            <i class="fa-solid fa-wifi"></i> You are currently offline. Displaying cached data.
+        </div>
+
+        <div id="content-area">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="mb-5 fade-in">
+                <!-- ===== FLOOD VIDEO HERO BACKGROUND ===== -->
+                <div class="flood-hero shadow-lg">
+                    <!-- Pure CSS Animated Flood Background -->
+                    <div class="flood-css-bg">
+                        <div class="flood-wave flood-wave-1"></div>
+                        <div class="flood-wave flood-wave-2"></div>
+                        <div class="flood-wave flood-wave-3"></div>
+                        <div class="flood-rain"></div>
+                    </div>
+                    <!-- Gradient overlay + animated wave -->
+                    <div class="flood-hero-overlay"></div>
+
+                    <!-- Content sits on top -->
+                    <div class="flood-hero-content">
+                        <div class="row align-items-center">
+                            <div class="col-lg-8 mb-3 mb-lg-0">
+                                <h2 class="fw-bold mb-1 fs-1 tracking-tight">Emergency Operations Center</h2>
+                                <p class="text-muted mb-0 fs-5 pb-2">Real-time disaster tracking and resource management.</p>
+
+                                <!-- Refined SOS Trigger -->
+                                <button id="sos-btn" class="btn btn-danger btn-lg px-5 py-3 fw-bold rounded-pill shadow-lg pulse-danger d-inline-flex align-items-center mt-3" style="display: none">
+                                    <i class="fa-solid fa-triangle-exclamation fa-beat me-3 fs-4"></i>
+                                    <span class="fs-5">EMERGENCY SOS</span>
+                                </button>
+
+                                <!-- Privacy Toggle (Citizen Only) -->
+                                <div id="privacy-toggle-container" class="form-check form-switch mt-3 d-none">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="location-privacy-switch" checked>
+                                    <label class="form-check-label fw-medium" for="location-privacy-switch">Share Live Location with Rescue Teams</label>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 text-lg-end">
+                                <!-- Weather Widget (Glassmorphism) -->
+                                <div id="weather-widget" class="glass-panel d-inline-flex text-start align-items-center p-3 rounded-4 shadow-sm h-100 float-lg-end float-none floating" style="animation-delay: 0.5s; background: rgba(255,255,255,0.12) !important;">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3 text-primary" id="weather-icon-bg">
+                                        <i class="fas fa-cloud-sun fs-2" id="weather-icon"></i>
+                                    </div>
+                                    <div class="pe-2">
+                                        <small class="text-uppercase fw-bold letter-spacing-1 d-block mb-1" id="weather-loc" style="color:rgba(255,255,255,0.75)">Local Weather</small>
+                                        <div class="d-flex align-items-baseline">
+                                            <span class="fw-bold fs-2 lh-1 me-2 text-white" id="weather-temp">--°C</span>
+                                            <span class="fw-medium text-capitalize" style="color:rgba(255,255,255,0.85)" id="weather-desc">Loading...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== END FLOOD HERO ===== -->
+                <!-- End Dashboard Header -->
+
+                <!-- Analytics Cards (Glassmorphism / Gradients) -->
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="card stat-card shadow-sm border-0 premium-gradient-danger text-white rounded-4 h-100 overflow-hidden hover-elevate floating" style="animation-delay: 0s">
+                            <div class="card-bg-icon"><i class="fa-solid fa-life-ring"></i></div>
+                            <div class="card-body p-4 position-relative z-1">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <h6 class="text-white opacity-75 text-uppercase fw-bold m-0 mt-2 letter-spacing-1">
+                                        Active SOS
+                                    </h6>
+                                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="width:50px; height:50px;">
+                                        <i class="fa-solid fa-bell fs-5"></i>
+                                    </div>
+                                </div>
+                                <h2 class="display-3 fw-bold mb-0 text-shadow" id="stat-sos">0</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card stat-card shadow-sm border-0 premium-gradient-warning text-dark rounded-4 h-100 overflow-hidden hover-elevate floating" style="animation-delay: 0.2s">
+                            <div class="card-bg-icon opacity-10"><i class="fa-solid fa-tower-broadcast"></i></div>
+                            <div class="card-body p-4 position-relative z-1">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <h6 class="text-dark opacity-75 text-uppercase fw-bold m-0 mt-2 letter-spacing-1">
+                                        Total Alerts
+                                    </h6>
+                                    <div class="bg-dark bg-opacity-10 rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="width:50px; height:50px;">
+                                        <i class="fa-solid fa-triangle-exclamation fs-5"></i>
+                                    </div>
+                                </div>
+                                <h2 class="display-3 fw-bold mb-0 text-shadow-light" id="stat-alerts">0</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card stat-card shadow-sm border-0 premium-gradient-success text-white rounded-4 h-100 overflow-hidden hover-elevate floating" style="animation-delay: 0.4s">
+                            <div class="card-bg-icon opacity-10"><i class="fa-solid fa-hand-holding-medical"></i></div>
+                            <div class="card-body p-4 position-relative z-1">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <h6 class="text-white opacity-75 text-uppercase fw-bold m-0 mt-2 letter-spacing-1">
+                                        Resources Avail.
+                                    </h6>
+                                    <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="width:50px; height:50px;">
+                                        <i class="fa-solid fa-box-open fs-5"></i>
+                                    </div>
+                                </div>
+                                <h2 class="display-3 fw-bold mb-0 text-shadow" id="stat-resources">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Alerts Column -->
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm border-0 rounded-4 h-100 glass-panel">
+                            <div class="card-header bg-transparent border-bottom-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold mb-0 text-dark opacity-75 text-uppercase letter-spacing-1 fs-6">
+                                    <i class="fa-solid fa-bullhorn text-warning me-2"></i> Recent Alerts Feed
+                                </h5>
+                            </div>
+                            <div class="card-body px-4 pb-4">
+                                <div id="alerts-container" class="pe-2 custom-scrollbar" style="max-height: 400px; overflow-y: auto">
+                                    <div class="text-center text-muted my-5 py-5">
+                                        <div class="spinner-grow text-warning mb-3" role="status"></div>
+                                        <div class="fw-medium">Scanning for local alerts...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Risk Prediction Column -->
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm border-0 rounded-4 h-100 glass-panel">
+                            <div class="card-header bg-transparent border-bottom-0 pt-4 pb-0 px-4">
+                                <h5 class="fw-bold mb-0 text-dark opacity-75 text-uppercase letter-spacing-1 fs-6">
+                                    <i class="fa-solid fa-chart-pie text-info me-2"></i> Regional Risk Analysis
+                                </h5>
+                            </div>
+                            <div class="card-body d-flex justify-content-center align-items-center p-4">
+                                <div class="chart-container position-relative" style="height: 320px; width:100%;">
+                                    <canvas id="riskChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Response Team Quick Card (for Citizens) -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-4">
+                        <div id="response-team-card" class="card shadow-sm border-0 rounded-4 glass-panel p-3" style="display:none">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold mb-1">Response Team</h6>
+                                    <small class="text-muted">Quick drone & rescue contacts</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary rounded-pill" id="open-full-directory">Open Directory</button>
+                                </div>
+                            </div>
+                            <div id="response-team-body" class="mt-3">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <!-- reserved for future quick widgets -->
+                    </div>
+                </div>
+
+                <!-- ===== EMERGENCY CONTACTS (always visible on dashboard) ===== -->
+                <div class="mt-5">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fa-solid fa-address-book text-success me-2"></i>Emergency Contacts
+                        </h5>
+                        <button class="btn btn-sm btn-outline-success rounded-pill" onclick="loadDashboardContacts()">
+                            <i class="fa-solid fa-rotate-right me-1"></i>Refresh
+                        </button>
+                    </div>
+
+                    <!-- National Helplines -->
+                    <div class="glass-panel rounded-4 p-4 mb-4">
+                        <h6 class="fw-bold text-danger mb-3"><i class="fa-solid fa-phone-volume me-2"></i>National Emergency Helplines</h6>
+                        <div class="row g-2">
+                            <div class="col-6 col-sm-3">
+                                <a href="tel:112" class="btn btn-danger rounded-3 w-100 fw-bold py-2 shadow-sm">
+                                    <i class="fa-solid fa-truck-medical d-block fs-4 mb-1"></i>112<br><small class="fw-normal opacity-75">Emergency</small>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <a href="tel:108" class="btn btn-success rounded-3 w-100 fw-bold py-2 shadow-sm">
+                                    <i class="fa-solid fa-ambulance d-block fs-4 mb-1"></i>108<br><small class="fw-normal opacity-75">Ambulance</small>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <a href="tel:1078" class="btn btn-warning rounded-3 w-100 fw-bold py-2 text-dark shadow-sm">
+                                    <i class="fa-solid fa-house-flood-water d-block fs-4 mb-1"></i>1078<br><small class="fw-normal opacity-75">NDRF</small>
+                                </a>
+                            </div>
+                            <div class="col-6 col-sm-3">
+                                <a href="tel:1070" class="btn btn-info rounded-3 w-100 fw-bold py-2 text-dark shadow-sm">
+                                    <i class="fa-solid fa-shield-halved d-block fs-4 mb-1"></i>1070<br><small class="fw-normal opacity-75">Disaster Ctrl</small>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rescue Personnel Contact Cards (public, no login needed) -->
+                    <div id="dashboard-contacts-grid" class="row g-3">
+                        <div class="col-12 text-center text-muted py-3">
+                            <i class="fa-solid fa-circle-notch fa-spin text-success me-2"></i>Loading rescue team contacts...
+                        </div>
+                    </div>
+                </div>
+                <!-- ===== END EMERGENCY CONTACTS ===== -->
+            </section>
+
+            <!-- Map Section -->
+            <section id="map-section" class="mb-5 py-4 fade-in" style="display: none">
+                <div class="card shadow border-0 rounded-4 overflow-hidden">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center p-3">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fa-solid fa-map-location-dot me-2"></i> Interactive Disaster Map
+                        </h5>
+                        <div>
+                            <span class="badge bg-danger me-2">Danger Zone</span>
+                            <span class="badge bg-success me-2">Safe Zone</span>
+                            <span class="badge bg-primary">Relief Camp</span>
+                        </div>
+                    </div>
+                    <div id="main-map" style="height: 600px; width: 100%; z-index: 1"></div>
+                </div>
+            </section>
+
+            <!-- Manage Resources Section (Rescue Team / Admin) -->
+            <section id="resources-section" class="mb-5 py-4 fade-in" style="display: none">
+                <div class="row g-4">
+                    <!-- Add Resource Form -->
+                    <div class="col-lg-4">
+                        <div class="card shadow border-0 rounded-4 glass-panel h-100">
+                            <div class="card-header bg-transparent border-bottom-0 pt-4 px-4">
+                                <h5 class="fw-bold mb-0 text-dark opacity-75 text-uppercase letter-spacing-1 fs-6">
+                                    <i class="fa-solid fa-box-open text-success me-2"></i> Add Resource
+                                </h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <form id="add-resource-form">
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted fw-semibold small">Resource Name</label>
+                                        <input type="text" class="form-control bg-light" id="res-name" required placeholder="e.g. Bottled Water">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted fw-semibold small">Category</label>
+                                        <select class="form-select bg-light" id="res-type" required>
+                        <option value="Food">Food & Water</option>
+                        <option value="Medicine">Medical Supplies</option>
+                        <option value="Shelter">Shelter Equip.</option>
+                        <option value="Other">Other</option>
+                      </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted fw-semibold small">Status</label>
+                                        <select class="form-select bg-light" id="res-status" required>
+                        <option value="In Stock">In Stock (Safe)</option>
+                        <option value="Low Stock">Low Stock (Warning)</option>
+                        <option value="Depleted">Depleted (Danger)</option>
+                        <option value="En Route">En Route (Transit)</option>
+                      </select>
+                                    </div>
+                                    <div class="row mb-4">
+                                        <div class="col-6">
+                                            <label class="form-label text-muted fw-semibold small">Quantity</label>
+                                            <input type="number" class="form-control bg-light" id="res-qty" required min="1">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label text-muted fw-semibold small">Unit</label>
+                                            <input type="text" class="form-control bg-light" id="res-unit" required placeholder="Boxes, L, etc.">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-success w-100 rounded-pill py-2 fw-bold shadow-sm hover-elevate">
+                      Update Inventory
+                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resource Inventory Table -->
+                    <div class="col-lg-8">
+                        <div class="card shadow border-0 rounded-4 glass-panel h-100">
+                            <div class="card-header bg-transparent border-bottom-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                                <h5 class="fw-bold mb-0 text-dark opacity-75 text-uppercase letter-spacing-1 fs-6">
+                                    <i class="fa-solid fa-boxes-stacked text-primary me-2"></i> Current Inventory
+                                </h5>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="fetchResourcesList()">
+                    <i class="fa-solid fa-rotate-right"></i> Refresh
+                  </button>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle border-light">
+                                        <thead class="bg-light text-muted small text-uppercase fw-bold letter-spacing-1">
+                                            <tr>
+                                                <th>Item Name</th>
+                                                <th>Category</th>
+                                                <th>Stock Level</th>
+                                                <th>Status</th>
+                                                <th class="text-end" id="res-actions-header">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inventory-tbody">
+                                            <tr>
+                                                <td colspan="3" class="text-center text-muted py-4">No inventory data available.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SOS Alerts Section (Rescue Team / Admin only) -->
+            <section id="sos-section" class="mb-5 fade-in" style="display:none">
+                <div class="row align-items-center mb-4">
+                    <div class="col">
+                        <h3 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                            <span class="badge bg-danger rounded-pill px-3 py-2"><i class="fa-solid fa-tower-broadcast fa-beat me-1"></i> LIVE</span> Active SOS Alerts
+                        </h3>
+                        <p class="text-muted mb-0">Real-time citizen distress calls – respond immediately.</p>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="fetchSOSAlerts()">
+                <i class="fa-solid fa-rotate-right me-1"></i>Refresh
+              </button>
+                    </div>
+                </div>
+
+                <!-- SOS Filter Bar -->
+                <div class="d-flex gap-2 mb-4 flex-wrap">
+                    <button class="btn btn-sm btn-danger rounded-pill active" onclick="filterSOS('all', this)">All</button>
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="filterSOS('Pending', this)">Pending</button>
+                    <button class="btn btn-sm btn-outline-warning rounded-pill" onclick="filterSOS('In Progress', this)">In Progress</button>
+                    <button class="btn btn-sm btn-outline-success rounded-pill" onclick="filterSOS('Resolved', this)">Resolved</button>
+                </div>
+
+                <!-- SOS Cards Grid -->
+                <div id="sos-cards-grid" class="row g-3">
+                    <div class="col-12 text-center text-muted py-5">
+                        <i class="fa-solid fa-circle-notch fa-spin fs-2 mb-3 d-block text-danger"></i> Loading SOS alerts...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module 1: Incident Live Feed -->
+            <section id="incidents-section" class="mb-5 fade-in" style="display:none">
+                <div class="row align-items-center mb-4">
+                    <div class="col">
+                        <h3 class="fw-bold mb-1"><i class="fa-solid fa-photo-film me-2 text-primary"></i>Live Incident Feed</h3>
+                        <p class="text-muted mb-0">Real-time reports from the ground. Submit media evidence from any device.</p>
+                    </div>
+                    <div class="col-auto d-flex gap-2">
+                        <!-- Upload Photo / Video button (visible to all logged-in users) -->
+                        <button id="upload-media-btn" class="btn btn-primary rounded-pill fw-bold d-none" onclick="openIncidentForm()">
+                            <i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload Photo / Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Form (authenticated users) -->
+                <div id="incident-form-container" class="glass-panel rounded-4 p-4 mb-4" style="display:none">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-circle-plus me-2 text-success"></i>Submit Incident Report</h5>
+                    <form id="incident-report-form">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <select class="form-select" id="incident-category">
+                    <option value="Other">Category: Other</option>
+                    <option value="Flood">🌊 Flood</option>
+                    <option value="Fire">🔥 Fire</option>
+                    <option value="Earthquake">🌋 Earthquake</option>
+                    <option value="Accident">🚗 Accident</option>
+                    <option value="Medical">🏥 Medical Emergency</option>
+                  </select>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="incident-location" placeholder="Location Address (optional)">
+                            </div>
+                            <div class="col-12">
+                                <textarea class="form-control" id="incident-description" rows="3" placeholder="Describe what you're seeing..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Attach Photo/Video (optional)</label>
+                                <input type="file" class="form-control" id="incident-media" accept="image/*,video/*">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-danger fw-bold rounded-pill px-4">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>Submit Report
+                  </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Feed grid -->
+                <div id="incidents-feed" class="row g-4">
+                    <div class="col-12 text-center text-muted py-5">
+                        <i class="fa-solid fa-circle-notch fa-spin fs-2 text-primary d-block mb-3"></i> Loading incident reports...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Module 2: Rescue Personnel Directory (visible to authenticated users) -->
+            <section id="personnel-section" class="mb-5 fade-in" style="display:none">
+                <div class="row align-items-center mb-4">
+                    <div class="col">
+                        <h3 class="fw-bold mb-1"><i class="fa-solid fa-people-group me-2 text-info"></i>Response Team Directory</h3>
+                        <p class="text-muted mb-0">Contact rescue personnel and drone operators near you.</p>
+                    </div>
+                    <div class="col-auto">
+                        <input type="text" class="form-control form-control-sm" id="personnel-search" placeholder="🔍 Search name, role..." style="min-width:220px">
+                    </div>
+                </div>
+
+                <!-- Directory Table -->
+                <div class="glass-panel rounded-4 p-0 overflow-hidden">
+                    <table class="table table-hover mb-0" id="personnel-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Unit</th>
+                                <th><i class="fa-solid fa-phone me-1"></i>Contact</th>
+                                <th class="text-center">Drone Operator</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="personnel-tbody">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Loading directory...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 3: Missing Persons Bureau (visible to all, upload restricted to Rescue Team) -->
+            <section id="missing-section" class="mb-5 fade-in" style="display:none">
+                <div class="row align-items-center mb-4">
+                    <div class="col">
+                        <h3 class="fw-bold mb-1"><i class="fa-solid fa-magnifying-glass me-2 text-warning"></i>Missing Persons Bureau</h3>
+                        <p class="text-muted mb-0">Active missing person alerts. Contact local authorities if you have information.</p>
+                    </div>
+                    <div class="col-auto">
+                        <!-- Upload button: Rescue Team / Admin only -->
+                        <button class="btn btn-warning fw-bold rounded-pill d-none" id="upload-missing-btn" data-bs-toggle="modal" data-bs-target="#missingPersonModal">
+                <i class="fa-solid fa-plus me-2"></i>Report Missing Person
+              </button>
+                    </div>
+                </div>
+
+                <!-- Photo Grid -->
+                <div id="missing-persons-grid" class="row g-3">
+                    <div class="col-12 text-center text-muted py-5">
+                        <i class="fa-solid fa-circle-notch fa-spin fs-2 text-warning d-block mb-3"></i> Loading missing persons...
+                    </div>
+                </div>
+            </section>
+        </div>
+        <!-- End Content Area -->
+    </main>
+
+
+    <!-- Missing Person Upload Modal (Rescue Team only) -->
+    <div class="modal fade" id="missingPersonModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-warning bg-opacity-10">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-magnifying-glass me-2"></i>Report Missing Person</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="missing-person-form">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Full Name *</label>
+                                <input type="text" class="form-control" id="missing-name" placeholder="Person's full name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Age (if known)</label>
+                                <input type="number" class="form-control" id="missing-age" placeholder="Age" min="1">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Last Seen Location *</label>
+                                <input type="text" class="form-control" id="missing-location" placeholder="e.g., Near Central Park, City" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Description</label>
+                                <textarea class="form-control" id="missing-description" rows="3" placeholder="Physical description, clothing worn, circumstances..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Photo</label>
+                                <input type="file" class="form-control" id="missing-photo" accept="image/*">
+                                <div class="form-text">Upload a clear, recent photo. Requires Cloudinary credentials in .env</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex gap-2 justify-content-end">
+                            <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-warning fw-bold rounded-pill px-4">
+                  <i class="fa-solid fa-bell me-2"></i>Submit Alert
+                </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Chatbot Toggle -->
+    <button class="btn btn-primary btn-lg rounded-circle shadow-lg chat-toggle-btn" type="button" data-bs-toggle="collapse" data-bs-target="#chatSupport" aria-expanded="false" aria-controls="chatSupport">
+      <i class="fa-solid fa-comment-dots fs-3 mt-1"></i>
+    </button>
+
+    <!-- Chatbot Window -->
+    <div class="collapse" id="chatSupport">
+        <div class="card shadow-lg border-0 rounded-4 chatbot-window">
+            <div class="card-header bg-primary text-white p-3 rounded-top-4 d-flex justify-content-between align-items-center">
+                <span class="fw-bold"><i class="fa-solid fa-robot me-2"></i> Help Bot</span
+          >
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-toggle="collapse"
+            data-bs-target="#chatSupport"
+          ></button>
+        </div>
+        <div
+          class="card-body bg-light chat-messages"
+          id="chat-messages"
+          style="height: 300px; overflow-y: auto"
+        >
+          <div class="chat-message bot mb-3">
+            <div
+              class="bg-primary text-white p-2 rounded-3 d-inline-block shadow-sm"
+              style="max-width: 85%"
+            >
+              Hello! I am the automated disaster reply bot. Ask me about floods,
+              earthquakes, or fire.
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-white border-0 p-3 rounded-bottom-4">
+          <form id="chat-form" class="d-flex gap-2">
+            <input
+              type="text"
+              id="chat-input"
+              class="form-control rounded-pill bg-light"
+              placeholder="Ask something..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary rounded-circle">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div
+      class="modal fade"
+      id="loginModal"
+      tabindex="-1"
+      aria-labelledby="loginModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header border-0 pb-0 pt-4 px-4">
+            <h5 class="modal-title fw-bold fs-4" id="loginModalLabel">
+              Welcome Back
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body p-4">
+            <!-- Toggle Tabs -->
+            <ul
+              class="nav nav-pills nav-justified mb-4"
+              id="authTabs"
+              role="tablist"
+            >
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link active rounded-pill fw-bold"
+                  id="login-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#login"
+                  type="button"
+                  role="tab"
+                  aria-controls="login"
+                  aria-selected="true"
+                >
+                  Login
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link rounded-pill fw-bold"
+                  id="register-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#register"
+                  type="button"
+                  role="tab"
+                  aria-controls="register"
+                  aria-selected="false"
+                >
+                  Register
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content" id="myTabContent">
+              <!-- Login Form -->
+              <div
+                class="tab-pane fade show active"
+                id="login"
+                role="tabpanel"
+                aria-labelledby="login-tab"
+              >
+                <form id="login-form">
+                  <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold small"
+                      >Email Address</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0"
+                        ><i class="fa-regular fa-envelope text-muted"></i
+                      ></span>
+                <input type="email" class="form-control bg-light border-start-0" id="login-email" required />
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label text-muted fw-semibold small">Password</label
+                    >
+                    <div class="input-group">
+                      <span class="input-group-text bg-light border-end-0"
+                        ><i class="fa-solid fa-lock text-muted"></i
+                      ></span>
+                      <input
+                        type="password"
+                        class="form-control bg-light border-start-0"
+                        id="login-password"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <button
+                    type="submit"
+                    class="btn btn-primary w-100 rounded-pill py-2 fw-bold"
+                  >
+                    Sign In
+                  </button>
+                </form>
+              </div>
+
+              <!-- Register Form -->
+              <div
+                class="tab-pane fade"
+                id="register"
+                role="tabpanel"
+                aria-labelledby="register-tab"
+              >
+                <form id="register-form">
+                  <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold small"
+                      >Full Name</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control bg-light"
+                      id="reg-name"
+                      required
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold small"
+                      >Email Address</label
+                    >
+                    <input
+                      type="email"
+                      class="form-control bg-light"
+                      id="reg-email"
+                      required
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label text-muted fw-semibold small"
+                      >Password</label
+                    >
+                    <input
+                      type="password"
+                      class="form-control bg-light"
+                      id="reg-password"
+                      required
+                    />
+                  </div>
+                  <div class="mb-4">
+                    <label class="form-label text-muted fw-semibold small"
+                      >Role</label
+                    >
+                    <select class="form-select bg-light" id="reg-role">
+                      <option value="Citizen" selected>Citizen</option>
+                      <option value="Volunteer">Volunteer</option>
+                      <option value="Rescue Team">Rescue Team</option>
+                    </select>
+                  </div>
+                  <button
+                    type="submit"
+                    class="btn btn-dark w-100 rounded-pill py-2 fw-bold"
+                  >
+                    Create Account
+                  </button>
+                </form>
+              </div>
+            </div>
+            <!-- End Tab Content -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Socket.io connection -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
